@@ -1,61 +1,81 @@
-# Saarthi Demo
+# PaySetu — Saarthi Voice-Guided Services
 
-A voice-guided React frontend for a controlled electricity bill payment journey.
+PaySetu is a working prototype of a voice-guided service interface. Saarthi helps users navigate the app through spoken or typed instructions, visual highlights, and step-by-step prompts.
 
-## Features
+## Prototype features
 
-- Full-screen Saarthi guidance layer with a robot-like assistant
-- English, Hindi, and Marathi guidance
-- Browser speech recognition and text-to-speech
-- Pulsing visual highlights around the current target
-- Deterministic flow from home to payment confirmation
-- Safety warning before the simulated payment
-- Responsive desktop and mobile layout
+- Saarthi assistant interface with voice and text interaction
+- Hinglish, Hindi, and English language options (Hinglish is the default)
+- Browser speech recognition and text-to-speech where supported
+- Guided bill-payment flow for electricity, gas, and mobile recharge
+- Guided bus and train ticket-booking flow
+- Visual green highlights to point out the next action
+- Confirmation screens and simulated payment/booking journeys
+- Responsive interface for desktop and mobile screens
+
+> **Prototype note:** Payment and booking flows are demonstrations. The app does not connect to a bank, utility provider, railway, or bus operator and does not process real payments or issue real tickets. Saarthi provides guidance; it does not read or enter OTPs.
 
 ## Run locally
 
+Requirements: Node.js 22.12+ (or a compatible current Node.js release) and npm.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL shown by Vite. Microphone recognition works best in Chrome or Edge on localhost or HTTPS.
+Open the local URL printed by Vite. For microphone access, use Chrome or Edge and run on `localhost` or an HTTPS origin. Browser speech recognition availability depends on the browser and device.
 
-## Build
+## Build for production
 
 ```bash
+npm ci
 npm run build
 ```
 
-Saarthi only provides guidance and never performs an action or payment automatically.
+The production-ready static site is generated in `dist/`.
 
-## Starter notes
+## Run with Docker
 
-The original Vite setup used two official plugins:
+Docker and the Docker Compose plugin are required.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Build the image and start the app:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+docker compose up --build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open **http://localhost:3000**.
+
+Stop the app:
+
+```bash
+docker compose down
+```
+
+The Docker setup uses a multi-stage build: Node.js compiles the Vite/React application, then Nginx serves the generated static files. The Compose file maps host port **3000** to container port **80**. Nginx is configured to serve the React entry point for client-side routes.
+
+No API key or `.env` file is required to start the prototype. The current frontend does not require environment variables for its main screen.
+
+## Repository layout
+
+- `src/App.tsx` — main application interface, service journeys, and Saarthi interaction
+- `src/nlu.ts` — local intent and conversational guidance logic
+- `src/App.css` and `src/index.css` — application styling
+- `Dockerfile` — production image build
+- `docker-compose.yml` — one-command local container startup
+- `nginx.conf` — production static hosting and SPA fallback
+- `.dockerignore` — excludes local dependencies and build output from the Docker context
+
+## Voice and browser permissions
+
+Allow microphone access when the browser asks. Speech recognition is a browser capability and may not be available in every browser, device, or network environment. If voice recognition is unavailable, the text input remains available.
+
+## Development commands
+
+```bash
+npm run dev      # Start the Vite development server
+npm run build    # Type-check and build the production app
+npm run preview  # Preview the production build locally
+npm run lint     # Run Oxlint
+```
