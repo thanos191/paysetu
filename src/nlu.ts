@@ -514,9 +514,18 @@ export function parseUserTurn(
     return { type: 'reset' }
   }
 
+  // A wrong selection should trigger recovery guidance, never an automatic navigation.
+  const isWrongOption =
+    /\b(wrong\s*(option|button|one)|selected\s*the\s*wrong|clicked\s*the\s*wrong|tapped\s*the\s*wrong|made\s*a\s*mistake|undo\s*(that|it)|go\s*back)\b/i.test(text) ||
+    /(galat\s*(option|button|select|click|tap|chun|chuna)|maine\s*galat|galti\s*se|wrong\s*option|गलत\s*(विकल्प|बटन|चुन)|गलती\s*से)/i.test(text)
+
+  if (isWrongOption) {
+    return { type: 'change_details' }
+  }
+
   // User asking to change details (NEVER automatically overwrite details!)
   const isChangeDetails =
-    /\b(change\s*(details|journey|station|city|date|number|mobile)|edit\s*(details|journey)|modify|details\s*change|journey\s*change|badalna|badlo|galat\s*(ho\s*gaya|dala)|गलत|बदलना|बदलो|डिटेल्स\s*बदल)\b/i.test(text) ||
+    /\b(change\s*(details|journey|station|city|date|number|mobile)|edit\s*(details|journey)|modify|details\s*change|journey\s*change|badalna|badlo|बदलना|बदलो|डिटेल्स\s*बदल)\b/i.test(text) ||
     /mujhe\s*(journey|details|station|city|date|number)\s*(change|badalna)/i.test(text)
 
   if (isChangeDetails) {
@@ -562,9 +571,9 @@ export function parseUserTurn(
   // Contextual short confirmations / "what should I do next?" in English, Hindi, Hinglish
   const isHelpOrNextQuery =
     /^(ok|okay|haan|ha|yes|ji|theek|thik|sahi|next|aage|batao|samajh\s*gaya|हाँ|हां|ठीक|आगे|बताओ)$/i.test(text) ||
-    /\b(what\s*(to|should\s*i)\s*do|what\s*next|now\s*what|what\s*now|which\s*button|where\s*(to|should\s*i)\s*(click|tap|press)|i\s*am\s*stuck|stuck|help\s*me|guide\s*me)\b/i.test(text) ||
-    /\b(ab\s*kya|aage\s*kya|kya\s*(karu|karun|kare|karein|karna|karna\s*chahiye|karna\s*hai|dabau|dabaun|dabana|click)|kahan\s*(click|dabau|dabaun)|kaha\s*(click|dabau|dabaun)|kaun\s*sa\s*button|samajh\s*(nahi|nai)|madad)\b/i.test(text) ||
-    /(अब\s*क्या|आगे\s*क्या|क्या\s*(करूं|करूँ|करें|करे|करना|करना\s*चाहिए|दबाऊं|दबाऊँ|दबाना)|कहाँ\s*(क्लिक|दबाऊं|दबाऊँ)|कौन\s*सा\s*बटन|समझ\s*नहीं|मदद)/i.test(text)
+    /\b(what\s*(to|should\s*i)\s*do|what\s*next|now\s*what|what\s*now|which\s*button|where\s*(to|should\s*i)\s*(click|tap|press)|i\s*am\s*stuck|stuck|help\s*me|guide\s*me|repeat|say\s*again|explain\s*again)\b/i.test(text) ||
+    /\b(ab\s*kya|aage\s*kya|kya\s*(karu|karun|kare|karein|karna|karna\s*chahiye|karna\s*hai|dabau|dabaun|dabana|click)|kahan\s*(click|dabau|dabaun)|kaha\s*(click|dabau|dabaun)|kaun\s*sa\s*button|samajh\s*(nahi|nai)|madad|phir\s*se|dobara|ek\s*baar\s*phir|samjhao|bataiye)\b/i.test(text) ||
+    /(अब\s*क्या|आगे\s*क्या|क्या\s*(करूं|करूँ|करें|करे|करना|करना\s*चाहिए|दबाऊं|दबाऊँ|दबाना)|कहाँ\s*(क्लिक|दबाऊं|दबाऊँ)|कौन\s*सा\s*बटन|समझ\s*नहीं|मदद|फिर\s*से|दोबारा|समझाइए|समझाओ)/i.test(text)
 
   if (isHelpOrNextQuery) {
     return { type: 'help_repeat' }
@@ -575,6 +584,26 @@ export function parseUserTurn(
     const numMatch = text.match(/\b(\d{6,12})\b/)
     if (numMatch) {
       return { type: 'fill_consumer', consumerNumber: numMatch[1] }
+    }
+  }
+
+  // Correct a destination naturally during an active travel flow.
+  // Keep the chosen mode and starting city; only update the destination the user corrected.
+  if (currentGoal?.kind === 'travel') {
+    const soundsLikeCorrection = /\b(nahi|nahin|actually|instead|change|rather|not\s*this|no)\b|नहीं|असल में|बदल/i.test(text)
+    if (soundsLikeCorrection) {
+      const correctedRoute = extractTravelEntities(trimmed)
+      if (correctedRoute.hasCitySignal && correctedRoute.to) {
+        return {
+          type: 'goal',
+          goal: { ...currentGoal, to: correctedRoute.to },
+          replyNote: language === 'en'
+            ? `Got it. I have changed the destination to ${correctedRoute.to}. `
+            : language === 'hi'
+              ? `समझ गया। मंज़िल ${correctedRoute.to} कर दी है। `
+              : `Samajh gaya. Destination ${correctedRoute.to} kar di hai. `,
+        }
+      }
     }
   }
 
