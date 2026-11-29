@@ -139,3 +139,88 @@
 .recent-empty p { margin: 0; }
 .payment-amount { display: grid; justify-items: end; gap: 2px; }
 .tx-status { font-size: 11px; font-weight: 700; color: #249360; }
+
+
+/* ─── Distinct service themes: green is reserved only for Saarthi guidance ─── */
+.app-shell {
+  --app-accent: #475569;
+  --app-accent-dark: #334155;
+  --app-tint: #f1f5f9;
+  --app-border: #dbe3ed;
+}
+.app-shell[data-app-theme="travel"] {
+  --app-accent: #2563eb;
+  --app-accent-dark: #1d4ed8;
+  --app-tint: #eff6ff;
+  --app-border: #bfdbfe;
+}
+.app-shell[data-app-theme="bills"] {
+  --app-accent: #7c3aed;
+  --app-accent-dark: #6d28d9;
+  --app-tint: #f5f3ff;
+  --app-border: #ddd6fe;
+}
+.app-shell[data-app-theme="shopping"] {
+  --app-accent: #ea580c;
+  --app-accent-dark: #c2410c;
+  --app-tint: #fff7ed;
+  --app-border: #fed7aa;
+}
+.app-shell[data-app-theme="bank"] {
+  --app-accent: #0f766e;
+  --app-accent-dark: #115e59;
+  --app-tint: #f0fdfa;
+  --app-border: #99f6e4;
+}
+
+/* Apply the current service palette consistently across its screens. */
+.app-shell:not([data-app-theme="home"]) .brand-mark,
+.app-shell:not([data-app-theme="home"]) .primary-button,
+.app-shell:not([data-app-theme="home"]) .small-button,
+.app-shell:not([data-app-theme="home"]) .qty-btn,
+.app-shell:not([data-app-theme="home"]) .plan-selected .category-icon {
+  background: var(--app-accent);
+}
+.app-shell:not([data-app-theme="home"]) .brand-mark,
+.app-shell:not([data-app-theme="home"]) .primary-button,
+.app-shell:not([data-app-theme="home"]) .small-button,
+.app-shell:not([data-app-theme="home"]) .qty-btn {
+  color: #fff;
+}
+.app-shell:not([data-app-theme="home"]) .balance strong,
+.app-shell:not([data-app-theme="home"]) .balance-card strong,
+.app-shell:not([data-app-theme="home"]) .bill-summary strong,
+.app-shell:not([data-app-theme="home"]) .list-price,
+.app-shell:not([data-app-theme="home"]) .section-heading button {
+  color: var(--app-accent-dark);
+}
+.app-shell:not([data-app-theme="home"]) .category-icon,
+.app-shell:not([data-app-theme="home"]) .provider-logo,
+.app-shell:not([data-app-theme="home"]) .balance-card,
+.app-shell:not([data-app-theme="home"]) .bill-summary,
+.app-shell:not([data-app-theme="home"]) .cart-summary-bar,
+.app-shell:not([data-app-theme="home"]) .qty-stepper {
+  background: var(--app-tint);
+  border-color: var(--app-border);
+  color: var(--app-accent-dark);
+}
+.app-shell:not([data-app-theme="home"]) .text-input:focus,
+.app-shell:not([data-app-theme="home"]) .plan-selected {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 12%, transparent);
+}
+.app-shell:not([data-app-theme="home"]) .success-icon {
+  background: var(--app-tint);
+  color: var(--app-accent-dark);
+}
+.app-shell:not([data-app-theme="home"]) .primary-button:hover,
+.app-shell:not([data-app-theme="home"]) .small-button:hover,
+.app-shell:not([data-app-theme="home"]) .qty-btn:hover {
+  background: var(--app-accent-dark);
+}
+
+/* Home service tiles use the same four distinct identities. */
+.service-icon.service-travel { background: #eff6ff; color: #2563eb; }
+.service-icon.service-bills { background: #f5f3ff; color: #7c3aed; }
+.service-icon.service-shopping { background: #fff7ed; color: #ea580c; }
+.service-icon.service-bank { background: #f0fdfa; color: #0f766e; }
