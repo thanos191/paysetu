@@ -512,10 +512,10 @@ function App() {
     if (parsed.type === 'change_details') {
       const changeMsg =
         language === 'hi'
-          ? 'बिल्कुल! अपनी जानकारी बदलने के लिए पहले Back बटन दबाएं। उसके बाद आप अपनी जानकारी दोबारा दर्ज कर सकते हैं। मैं आपको step-by-step गाइड करूँगा।'
+          ? 'कोई बात नहीं। पिछली स्क्रीन पर जाने के लिए Back बटन दबाएं। आपकी पहले भरी हुई जानकारी सुरक्षित रहेगी। सही विकल्प चुनने के बाद मैं आगे गाइड करूँगा।'
           : language === 'en'
-            ? 'Sure! To change your details, please tap the Back button first. Then you can re-enter your information. I will guide you step by step.'
-            : 'Bilkul! Journey details change karne ke liye pehle Back button dabaiye. Uske baad apni starting city aur destination dobara enter kijiye. Main aapko step-by-step guide karunga.'
+            ? 'No problem. Tap the Back button to return to the previous screen. Your entered details will stay saved. Choose the correct option and I will guide you from there.'
+            : 'Koi baat nahi. Pichhli screen par jaane ke liye Back button dabaiye. Aapki pehle bhari hui details safe rahengi. Sahi option choose karein, main wahi se aage guide karunga.'
       appendTurn('assistant', changeMsg, undefined, true, true)
       return
     }
