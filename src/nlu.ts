@@ -478,14 +478,17 @@ function extractTravelEntities(rawText: string): { from?: string; to?: string; h
 }
 
 function detectBillType(text: string): BillType | undefined {
-  if (/gas|city\s*gas|city\s*bill|cylinder|lpg|png|cng|pipeline|गैस|सिलेंडर|सिटी/i.test(text)) {
-    return 'gas'
-  }
-  if (/electric|electricity|bijli|bijlee|bijalee|\blight\b|\bpower\b|current|meter|tata\s*power|बिजली|इलेक्ट्रिसिटी|विद्युत|लाइट/i.test(text)) {
+  // Prefer the most explicit utility phrase first. Speech recognition can append
+  // words from Saarthi's spoken question, so electricity must win if both terms
+  // appear in the same captured transcript.
+  if (/electricity|electric\s*city|electric\s*bill|bijli|bijlee|bijalee|\blight\s*bill\b|\bpower\s*bill\b|tata\s*power|बिजली|इलेक्ट्रिसिटी|विद्युत|लाइट/i.test(text)) {
     return 'electricity'
   }
   if (/mobile|phone|sim|prepaid|postpaid|recharge|data\s*pack|net\s*pack|talktime|validity|jio|airtel|\bvi\b|bsnl|मोबाइल|रिचार्ज|फ़ोन|सिम|डेटा/i.test(text)) {
     return 'mobile'
+  }
+  if (/\bgas\b|city\s*gas|gas\s*bill|cylinder|lpg|png|cng|pipeline|गैस|सिलेंडर|सिटी\s*गैस/i.test(text)) {
+    return 'gas'
   }
   return undefined
 }
