@@ -869,7 +869,8 @@ function App() {
   }
 
   const navigateStep = (nextScreen: State) => {
-    // A screen transition is a new guidance step, even if a previous visit used the same step key.
+    // A user navigation must not inherit the one-time duplicate-reply guard from the previous screen.
+    skipNextAutoReplyRef.current = false
     lastGuidedStepRef.current = ''
     setRecoveredFromWrong(false)
     setFieldErrors({})
@@ -883,6 +884,7 @@ function App() {
 
   const navigateBack = (nextScreen: State) => {
     // Re-announce guidance when the user returns to a previous screen.
+    skipNextAutoReplyRef.current = false
     lastGuidedStepRef.current = ''
     setFieldErrors({})
     setValidationHighlightId(null)
@@ -944,6 +946,7 @@ function App() {
 
   const openBill = useCallback((type: BillType) => {
     // Keep guidance synchronized with the newly selected bill screen.
+    skipNextAutoReplyRef.current = false
     lastGuidedStepRef.current = ''
     if (type !== billType) {
       setConsumerNumber('')
