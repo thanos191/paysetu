@@ -155,7 +155,6 @@ function App() {
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const speechFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const billAutoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const micActiveRef = useRef(false)
   const assistantOpenRef = useRef(false)
   const voiceSessionActiveRef = useRef(false)
@@ -164,7 +163,6 @@ function App() {
   const consecutiveErrorCountRef = useRef(0)
   const handleUserQueryRef = useRef<(rawText: string) => void>(() => {})
   const startRecognitionRef = useRef<() => void>(() => {})
-  const openBillRef = useRef<(type: BillType) => void>(() => {})
   const chatScrollRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLElement | null>(null)
   const turnIdRef = useRef(2)
@@ -528,7 +526,15 @@ function App() {
     }
 
     if (parsed.type === 'unknown') {
-      appendTurn('assistant', UI_TEXT[language].notFound, activeGoal ? guidance.chips : [...UI_TEXT[language].starterChips], true, true)
+      const contextualReply =
+        screen === 'HOME'
+          ? language === 'hi'
+            ? 'Aap mujhse keh sakte hain: “Mujhe Pune jana hai”, “Mujhe bill bharna hai”, “Mujhe shopping karni hai” ya “Mujhe paise bhejne hain”. Main aapko yahin se guide karunga.'
+            : language === 'en'
+              ? 'You can say: “I want to travel to Pune”, “I want to pay a bill”, “I want to shop”, or “I want to send money”. I will guide you from here.'
+              : 'Aap bol sakte hain: “Mujhe Pune jana hai”, “Mujhe bill bharna hai”, “Mujhe shopping karni hai” ya “Mujhe paise bhejne hain”. Main aapko yahin se guide karunga.'
+          : guidance.text
+      appendTurn('assistant', contextualReply, activeGoal ? guidance.chips : [...UI_TEXT[language].starterChips], true, true)
       return
     }
 
@@ -591,16 +597,6 @@ function App() {
     lastGuidedStepRef.current = `${nextGuidance.stepKey}:${language}`
     appendTurn('assistant', reply, nextGuidance.chips, true, true)
 
-    // When user selects Electricity / Gas / Mobile Recharge on BILL_PAYMENT via voice or text,
-    // briefly show the single green highlight and then open that bill screen.
-    if (screen === 'BILL_PAYMENT' && nextGoal.kind === 'bill' && nextGoal.billType) {
-      const chosenBill = nextGoal.billType
-      if (billAutoOpenTimerRef.current) clearTimeout(billAutoOpenTimerRef.current)
-      billAutoOpenTimerRef.current = setTimeout(() => {
-        billAutoOpenTimerRef.current = null
-        openBillRef.current(chosenBill)
-      }, 650)
-    }
   }, [
     activeGoal,
     appendTurn,
@@ -982,15 +978,7 @@ function App() {
   useEffect(() => {
     handleUserQueryRef.current = handleUserQuery
     startRecognitionRef.current = startRecognitionSession
-    openBillRef.current = openBill
   }, [handleUserQuery, startRecognitionSession, openBill])
-
-  useEffect(() => {
-    if (screen !== 'BILL_PAYMENT' && billAutoOpenTimerRef.current) {
-      clearTimeout(billAutoOpenTimerRef.current)
-      billAutoOpenTimerRef.current = null
-    }
-  }, [screen])
 
   const handleBillFetch = () => {
     const res = validateBillInput(billType, consumerNumber, selectedPlanId, language)
