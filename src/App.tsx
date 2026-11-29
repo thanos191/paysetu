@@ -845,7 +845,6 @@ function App() {
         if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current)
         if (restartTimerRef.current) clearTimeout(restartTimerRef.current)
         if (speechFallbackTimerRef.current) clearTimeout(speechFallbackTimerRef.current)
-        if (billAutoOpenTimerRef.current) clearTimeout(billAutoOpenTimerRef.current)
         window.speechSynthesis.cancel()
         try {
           recognitionRef.current?.abort?.()
@@ -861,7 +860,6 @@ function App() {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current)
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current)
       if (speechFallbackTimerRef.current) clearTimeout(speechFallbackTimerRef.current)
-      if (billAutoOpenTimerRef.current) clearTimeout(billAutoOpenTimerRef.current)
       try {
         recognitionRef.current?.abort?.()
         recognitionRef.current?.stop()
