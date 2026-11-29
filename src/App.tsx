@@ -109,6 +109,7 @@ const TODAY_ISO = new Date().toISOString().split('T')[0]
 
 function App() {
   const [screen, setScreen] = useState<State>('HOME')
+  const appTheme = screen === 'HOME' ? 'home' : ['BILL_PAYMENT', 'ELECTRICITY', 'CONSUMER', 'AMOUNT', 'METHOD', 'CONFIRM', 'SUCCESS'].includes(screen) ? 'bills' : ['TRAVEL', 'TRAVEL_SEARCH', 'TRAVEL_RESULTS', 'TRAVEL_CONFIRM', 'TRAVEL_SUCCESS'].includes(screen) ? 'travel' : ['SHOPPING', 'SHOP_CONFIRM', 'SHOP_SUCCESS'].includes(screen) ? 'shopping' : 'bank'
   const [language, setLanguage] = useState<Language>('hinglish')
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantExpanded, setAssistantExpanded] = useState(false)
@@ -1266,7 +1267,7 @@ function App() {
   }, [assistantOpen, assistantExpanded, screen, guidance.highlightIds])
 
   return (
-    <main className={`app-shell ${assistantOpen ? 'has-assistant' : ''}`} onClick={handleAppAreaClick}>
+    <main className={`app-shell ${assistantOpen ? 'has-assistant' : ''}`} data-app-theme={appTheme} onClick={handleAppAreaClick}>
       <header className="topbar">
         <button id="topbar-back-btn" className={`icon-button back-button ${greenHL('topbar-back-btn')}`} aria-label="Back" onClick={goHome}><ArrowLeft size={20} />{isGreen('topbar-back-btn') && <span className="green-indicator" />}</button>
         <div className="brand"><span className="brand-mark"><Zap size={16} fill="currentColor" /></span><span>PaySetu</span></div>
@@ -1319,19 +1320,19 @@ function App() {
             <h2>Explore services</h2>
             <div className="service-grid">
               <button id="bill-payments" className={`service-card ${greenHL('bill-payments')}`} onClick={() => navigateStep('BILL_PAYMENT')}>
-                <span className="service-icon blue"><Landmark size={24} /></span><strong>Bill Payments</strong><span>Utility & more</span>
+                <span className="service-icon service-bills"><Landmark size={24} /></span><strong>Bill Payments</strong><span>Utility & more</span>
                 {isGreen('bill-payments') && <span className="green-indicator" />}
               </button>
               <button id="travel-service" className={`service-card ${greenHL('travel-service')}`} onClick={() => navigateStep('TRAVEL')}>
-                <span className="service-icon green"><TrainFront size={24} /></span><strong>Travel</strong><span>Trains & buses</span>
+                <span className="service-icon service-travel"><TrainFront size={24} /></span><strong>Travel</strong><span>Trains & buses</span>
                 {isGreen('travel-service') && <span className="green-indicator" />}
               </button>
               <button id="shopping-service" className={`service-card ${greenHL('shopping-service')}`} onClick={() => navigateStep('SHOPPING')}>
-                <span className="service-icon amber"><ShoppingBag size={24} /></span><strong>Shopping</strong><span>Daily essentials</span>
+                <span className="service-icon service-shopping"><ShoppingBag size={24} /></span><strong>Shopping</strong><span>Daily essentials</span>
                 {isGreen('shopping-service') && <span className="green-indicator" />}
               </button>
               <button id="bank-service" className={`service-card ${greenHL('bank-service')}`} onClick={() => navigateStep('BANK')}>
-                <span className="service-icon red"><WalletCards size={24} /></span><strong>Bank</strong><span>Accounts</span>
+                <span className="service-icon service-bank"><WalletCards size={24} /></span><strong>Bank</strong><span>Accounts</span>
                 {isGreen('bank-service') && <span className="green-indicator" />}
               </button>
             </div>
