@@ -1,0 +1,9 @@
+services:
+  paysetu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paysetu-app
+    ports:
+      - "3000:80"
+    restart: unless-stopped
