@@ -109,7 +109,7 @@ const TODAY_ISO = new Date().toISOString().split('T')[0]
 
 function App() {
   const [screen, setScreen] = useState<State>('HOME')
-  const [language, setLanguage] = useState<Language>('hi')
+  const [language, setLanguage] = useState<Language>('hinglish')
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantExpanded, setAssistantExpanded] = useState(false)
   const [panelDock, setPanelDock] = useState<'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'>('bottom-right')
@@ -125,7 +125,7 @@ function App() {
   const [focusedFieldId, setFocusedFieldId] = useState<string | null>(null)
 
   const [chatHistory, setChatHistory] = useState<ChatTurn[]>([
-    { id: 1, role: 'assistant', text: UI_TEXT.hi.ready, chips: [...UI_TEXT.hi.starterChips] },
+    { id: 1, role: 'assistant', text: UI_TEXT.hinglish.ready, chips: [...UI_TEXT.hinglish.starterChips] },
   ])
 
   const [consumerNumber, setConsumerNumber] = useState('')
@@ -869,6 +869,8 @@ function App() {
   }
 
   const navigateStep = (nextScreen: State) => {
+    // A screen transition is a new guidance step, even if a previous visit used the same step key.
+    lastGuidedStepRef.current = ''
     setRecoveredFromWrong(false)
     setFieldErrors({})
     setValidationHighlightId(null)
@@ -880,6 +882,8 @@ function App() {
   }
 
   const navigateBack = (nextScreen: State) => {
+    // Re-announce guidance when the user returns to a previous screen.
+    lastGuidedStepRef.current = ''
     setFieldErrors({})
     setValidationHighlightId(null)
     setRecoveredFromWrong(guidance.isWrongScreen)
@@ -939,6 +943,8 @@ function App() {
   }
 
   const openBill = useCallback((type: BillType) => {
+    // Keep guidance synchronized with the newly selected bill screen.
+    lastGuidedStepRef.current = ''
     if (type !== billType) {
       setConsumerNumber('')
       setSelectedPlanId(null)
