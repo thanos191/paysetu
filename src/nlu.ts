@@ -729,7 +729,9 @@ export function parseUserTurn(
   let bankScore = 0
   const isBalanceIntent = /balance|kitna\s*paisa|kitne\s*paise|kitna\s*bacha|baki|बैलेंस|कितने\s*पैसे|बचे/i.test(text)
   if (isBalanceIntent) bankScore += 6
-  if (/send\s*money|transfer|paise\s*bhej|paisa\s*bhej|rupaye\s*bhej|rupees|bhejna|bhejne|bhejo|\bbank\b|khata|खाता|बैंक|पैसे\s*भेज|भेजने|ट्रांसफर/i.test(text)) {
+  // Accept common Hinglish spellings and speech-to-text variations for sending money.
+  // For example: "paise bhejne hai", "paise behne hai", "paisa bhejna hai".
+  if (/send\s*money|money\s*(send|transfer)|transfer|paise\s*(?:bhej\w*|behne|bejne)|paisa\s*(?:bhej\w*|behne|bejne)|rupaye\s*(?:bhej\w*|behne|bejne)|rupees|bhejna|bhejne|bhejo|\bbank\b|khata|खाता|बैंक|पैसे\s*(?:भेज\w*|भेजने)|भेजने|ट्रांसफर/i.test(text)) {
     bankScore += 5
   }
   if (/\b[a-z0-9._-]+@[a-z]+\b/i.test(text) || /\b[6-9]\d{9}\b/.test(text)) bankScore += 4
