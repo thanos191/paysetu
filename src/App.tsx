@@ -689,7 +689,6 @@ function App() {
 
     recognition.onstart = () => {
       micActiveRef.current = true
-      consecutiveErrorCountRef.current = 0
       setListening(true)
     }
 
@@ -721,13 +720,13 @@ function App() {
       }
       micActiveRef.current = false
       setListening(false)
-      setLiveTranscript('')
-      speechBufferRef.current = ''
       recognitionRef.current = null
 
       if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
         voiceSessionActiveRef.current = false
         ignoreRecognitionEndRef.current = true
+        speechBufferRef.current = ''
+        setLiveTranscript('')
         appendTurn('assistant', UI_TEXT[language].micBlocked, undefined, false)
         return
       }
@@ -770,7 +769,23 @@ function App() {
         restartTimerRef.current = setTimeout(() => {
           restartTimerRef.current = null
           startRecognitionRef.current()
-        }, 350)
+        }, 500)
+      } else if (
+        assistantOpenRef.current &&
+        voiceSessionActiveRef.current &&
+        consecutiveErrorCountRef.current > 4
+      ) {
+        voiceSessionActiveRef.current = false
+        appendTurn(
+          'assistant',
+          language === 'hi'
+            ? 'माइक्रोफ़ोन बार-बार रुक रहा है। कृपया माइक बटन दबाकर फिर से कोशिश करें।'
+            : language === 'en'
+              ? 'The microphone keeps stopping. Please tap the mic button to try again.'
+              : 'Mic baar-baar ruk raha hai. Kripya mic button dabakar dobara try karein.',
+          undefined,
+          false,
+        )
       }
     }
 
@@ -1036,7 +1051,16 @@ function App() {
     if (el.tagName !== 'INPUT') return
     if (el.id) setFocusedFieldId(el.id)
     if (typingTimerRef.current) clearTimeout(typingTimerRef.current)
+
+    // Pause voice capture while the user is entering form details.
+    abortRecognition()
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    if (speechFallbackTimerRef.current) {
+      clearTimeout(speechFallbackTimerRef.current)
+      speechFallbackTimerRef.current = null
+    }
+    isSpeakingRef.current = false
+    setSpeaking(false)
     setTyping(true)
   }
   const stopTyping = (event: { target: EventTarget }) => {
@@ -1044,7 +1068,13 @@ function App() {
     if (el.tagName !== 'INPUT') return
     setFocusedFieldId(null)
     if (typingTimerRef.current) clearTimeout(typingTimerRef.current)
-    typingTimerRef.current = setTimeout(() => setTyping(false), 300)
+    typingTimerRef.current = setTimeout(() => {
+      setTyping(false)
+      // Resume the same active voice session after the user finishes typing.
+      if (assistantOpenRef.current && voiceSessionActiveRef.current) {
+        startRecognitionRef.current()
+      }
+    }, 500)
   }
 
   const openTravel = (mode: 'train' | 'bus') => {
@@ -1175,6 +1205,24 @@ function App() {
     setLanguage(nextLang)
     if (!activeGoal) {
       appendTurn('assistant', UI_TEXT[nextLang].ready, [...UI_TEXT[nextLang].starterChips], false)
+    }
+
+    // Speech recognition keeps the language it had when its session was created.
+    // Restart it so the next spoken turn uses the newly selected language.
+    if (assistantOpenRef.current && voiceSessionActiveRef.current) {
+      abortRecognition()
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+      if (speechFallbackTimerRef.current) {
+        clearTimeout(speechFallbackTimerRef.current)
+        speechFallbackTimerRef.current = null
+      }
+      isSpeakingRef.current = false
+      setSpeaking(false)
+      setTimeout(() => {
+        if (assistantOpenRef.current && voiceSessionActiveRef.current) {
+          startRecognitionRef.current()
+        }
+      }, 300)
     }
   }
 
