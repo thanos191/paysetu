@@ -563,8 +563,8 @@ export function parseUserTurn(
   const isHelpOrNextQuery =
     /^(ok|okay|haan|ha|yes|ji|theek|thik|sahi|next|aage|batao|samajh\s*gaya|हाँ|हां|ठीक|आगे|बताओ)$/i.test(text) ||
     /\b(what\s*(to|should\s*i)\s*do|what\s*next|now\s*what|what\s*now|which\s*button|where\s*(to|should\s*i)\s*(click|tap|press)|i\s*am\s*stuck|stuck|help\s*me|guide\s*me)\b/i.test(text) ||
-    /\b(ab\s*kya|aage\s*kya|kya\s*(karu|karun|karna|dabau|dabaun|dabana|click)|kahan\s*(click|dabau|dabaun)|kaha\s*(click|dabau|dabaun)|kaun\s*sa\s*button|samajh\s*(nahi|nai)|madad)\b/i.test(text) ||
-    /(अब\s*क्या|आगे\s*क्या|क्या\s*(करूं|करूँ|करना|दबाऊं|दबाऊँ|दबाना)|कहाँ\s*(क्लिक|दबाऊं|दबाऊँ)|कौन\s*सा\s*बटन|समझ\s*नहीं|मदद)/i.test(text)
+    /\b(ab\s*kya|aage\s*kya|kya\s*(karu|karun|kare|karein|karna|karna\s*chahiye|karna\s*hai|dabau|dabaun|dabana|click)|kahan\s*(click|dabau|dabaun)|kaha\s*(click|dabau|dabaun)|kaun\s*sa\s*button|samajh\s*(nahi|nai)|madad)\b/i.test(text) ||
+    /(अब\s*क्या|आगे\s*क्या|क्या\s*(करूं|करूँ|करें|करे|करना|करना\s*चाहिए|दबाऊं|दबाऊँ|दबाना)|कहाँ\s*(क्लिक|दबाऊं|दबाऊँ)|कौन\s*सा\s*बटन|समझ\s*नहीं|मदद)/i.test(text)
 
   if (isHelpOrNextQuery) {
     return { type: 'help_repeat' }
