@@ -122,6 +122,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [activeGoal, setActiveGoal] = useState<GoalFlow | null>(null)
+  const [awaitingServiceChoice, setAwaitingServiceChoice] = useState(false)
   const [recoveredFromWrong, setRecoveredFromWrong] = useState(false)
   const [focusedFieldId, setFocusedFieldId] = useState<string | null>(null)
 
@@ -445,6 +446,25 @@ function App() {
 
     saarthiEngagedRef.current = true
     appendTurn('user', trimmed)
+
+    // After a completed task, treat a clear negative answer as the user's choice to end Saarthi.
+    const saysNoToAnotherService =
+      /^(no|nope|nahi|nahin|nhi|nahee|nahi chahiye|nahin chahiye|nhi chahiye|no thanks|no thank you|not now|bas|बस|नहीं|नही|नहीं चाहिए|नही चाहिए)(?:\\s+(?:koi|aur|service|chahiye|thanks|thank you))*[.!\\s]*$/i.test(trimmed) ||
+      /\\b(koi\\s+aur\\s+service\\s+(?:nahi|nahin|nhi)\\s+chahiye|aur\\s+service\\s+nahi\\s+chahiye)\\b/i.test(trimmed)
+
+    if (awaitingServiceChoice && saysNoToAnotherService) {
+      setAwaitingServiceChoice(false)
+      voiceSessionActiveRef.current = false
+      assistantOpenRef.current = false
+      abortRecognition()
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+      setSpeaking(false)
+      setAssistantOpen(false)
+      appendTurn('assistant', language === 'hi' ? 'ठीक है। आपका दिन शुभ हो!' : language === 'en' ? 'Alright. Have a great day!' : 'Theek hai! Aapka din shubh ho.', undefined, false)
+      return
+    }
+
+    if (awaitingServiceChoice) setAwaitingServiceChoice(false)
 
     const parsed = parseUserTurn(trimmed, screen, activeGoal, language)
 
@@ -940,6 +960,7 @@ function App() {
     txRecordedRef.current = false
     setRecoveredFromWrong(false)
     setActiveGoal(null)
+    setAwaitingServiceChoice(wasGuided)
     lastGuidedStepRef.current = 'IDLE'
     setScreen('HOME')
     if (wasGuided) {
