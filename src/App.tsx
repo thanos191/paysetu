@@ -449,8 +449,8 @@ function App() {
 
     // After a completed task, treat a clear negative answer as the user's choice to end Saarthi.
     const saysNoToAnotherService =
-      /^(no|nope|nahi|nahin|nhi|nahee|nahi chahiye|nahin chahiye|nhi chahiye|no thanks|no thank you|not now|bas|बस|नहीं|नही|नहीं चाहिए|नही चाहिए)(?:\\s+(?:koi|aur|service|chahiye|thanks|thank you))*[.!\\s]*$/i.test(trimmed) ||
-      /\\b(koi\\s+aur\\s+service\\s+(?:nahi|nahin|nhi)\\s+chahiye|aur\\s+service\\s+nahi\\s+chahiye)\\b/i.test(trimmed)
+      /^(no|nope|nahi|nahin|nhi|nahee|nahi chahiye|nahin chahiye|nhi chahiye|no thanks|no thank you|not now|bas|बस|नहीं|नही|नहीं चाहिए|नही चाहिए)(?:\s+(?:koi|aur|service|chahiye|thanks|thank you))*[.!\s]*$/i.test(trimmed) ||
+      /\b(koi\s+aur\s+service\s+(?:nahi|nahin|nhi)\s+chahiye|aur\s+service\s+nahi\s+chahiye)\b/i.test(trimmed)
 
     if (awaitingServiceChoice && saysNoToAnotherService) {
       setAwaitingServiceChoice(false)
@@ -620,7 +620,9 @@ function App() {
 
   }, [
     activeGoal,
+    abortRecognition,
     appendTurn,
+    awaitingServiceChoice,
     billType,
     canSend,
     cart,
