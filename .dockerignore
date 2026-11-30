@@ -1,11 +1,5 @@
-node_modules
+note_modules
 dist
 .git
 .gitignore
-.vscode
-.idea
-*.log
-.DS_Store
 .env
-.env.*
-!.env.example
